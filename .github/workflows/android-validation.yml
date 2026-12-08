@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - android-liquid-glass
+      - feature/unify-icons-glass
   pull_request:
     branches:
       - main
