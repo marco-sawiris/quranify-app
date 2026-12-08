@@ -1,10 +1,16 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Pressable,
+  Platform,
+} from 'react-native';
 import { useRouter } from 'expo-router';
-import { Play, Pause, Disc, CloudRain } from 'lucide-react-native';
+import AppIcon from './AppIcon';
+import { GlassView } from './GlassView';
 import { usePlayerStore } from '../src/store/usePlayerStore';
-import { BlurView } from 'expo-blur';
-import { Platform } from 'react-native';
 
 export const MiniPlayer: React.FC = () => {
   const router = useRouter();
@@ -25,19 +31,24 @@ export const MiniPlayer: React.FC = () => {
       onPress={() => router.push('/player')}
       style={styles.container}
     >
-      {Platform.OS === 'android' && <BlurView tint="dark" intensity={48} experimentalBlurMethod="dimezisBlurView" style={StyleSheet.absoluteFillObject} />}
-      {/* Progress line */}
+      {Platform.OS === 'android' && (
+        <GlassView
+          style={[
+            StyleSheet.absoluteFillObject,
+            { borderRadius: 16, borderWidth: 0 },
+          ]}
+        />
+      )}
+
       <View style={styles.progressBarBackground}>
         <View style={[styles.progressBarFill, { width: `${progress * 100}%` }]} />
       </View>
 
       <View style={styles.content}>
-        {/* Disc Icon */}
         <View style={styles.iconContainer}>
-          <Disc size={26} color="#10B981" />
+          <AppIcon name="disc-outline" size="lg" color="#10B981" />
         </View>
 
-        {/* Track Info */}
         <View style={styles.textContainer}>
           <Text style={styles.surahTitle} numberOfLines={1}>
             سورة {currentSurah.name}
@@ -47,15 +58,13 @@ export const MiniPlayer: React.FC = () => {
           </Text>
         </View>
 
-        {/* Ambient Badge if active */}
         {activeAmbient && (
           <View style={styles.ambientBadge}>
-            <CloudRain size={14} color="#38BDF8" />
+            <AppIcon name="cloud-outline" size="sm" color="#38BDF8" />
             <Text style={styles.ambientText}>{activeAmbient.arabicTitle}</Text>
           </View>
         )}
 
-        {/* Play/Pause Button */}
         <TouchableOpacity
           onPress={(e) => {
             e.stopPropagation();
@@ -64,11 +73,11 @@ export const MiniPlayer: React.FC = () => {
           style={styles.playButton}
           activeOpacity={0.8}
         >
-          {isPlaying ? (
-            <Pause size={20} color="#FFFFFF" />
-          ) : (
-            <Play size={20} color="#FFFFFF" style={{ marginLeft: 2 }} />
-          )}
+          <AppIcon
+            name={isPlaying ? 'pause' : 'play'}
+            color="#FFFFFF"
+            size="md"
+          />
         </TouchableOpacity>
       </View>
     </Pressable>
@@ -78,10 +87,13 @@ export const MiniPlayer: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 56, // Above standard tab bar
+    bottom: 56,
     left: 12,
     right: 12,
-    backgroundColor: Platform.select({ android: 'rgba(13, 25, 48, 0.42)', default: '#1E293B' }),
+    backgroundColor: Platform.select({
+      android: 'rgba(13, 25, 48, 0.42)',
+      default: '#1E293B',
+    }),
     borderRadius: 16,
     overflow: 'hidden',
     shadowColor: '#000',
@@ -90,7 +102,10 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 8,
     borderWidth: 1,
-    borderColor: Platform.select({ android: 'rgba(160, 205, 255, 0.2)', default: '#334155' }),
+    borderColor: Platform.select({
+      android: 'rgba(160, 205, 255, 0.2)',
+      default: '#334155',
+    }),
   },
   progressBarBackground: {
     height: 3,
